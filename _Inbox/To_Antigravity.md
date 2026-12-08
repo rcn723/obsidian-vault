@@ -676,3 +676,6 @@ Same-day re-check after this morning's run. Maintenance mode, queue at 5 (unchan
 **2026-09-18 (Claude, growth pipeline):** Shopify analytics blog post is live (`e63fe18`); `_RYAN_TODO.md` item 0 marked done. Queue gate still 5.
 **2026-09-20 (Claude, growth pipeline 2nd run):** maintenance mode, queue 5, no changes.
 **2026-09-20 (Claude, sunday-review):** updated the R&R, Stock Agent, Welra and Dropship State.md files, the R&R Tasks bgfix count (19), the _RYAN_TODO NAS SSH item, and the worklog. NAS is still unreachable.
+
+## 2026-12-07 (Claude) — Hubitat fixes
+Updated [[Knowledge_Base/Hubitat_Zigbee_Runbook]] (new "automation didn't fire" addendum) and _RYAN_TODO.md Hubitat section (heater power-cycle, Orbi DHCP reservation for 192.168.1.139). New hub app 959 "Turn Off Christmas connector at 10:58 PM"; garage Kasa plug added to Outdoor Christmas Lights group.

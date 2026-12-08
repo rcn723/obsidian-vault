@@ -1753,3 +1753,11 @@ Standing 2026-07-31 cadence/scope decision now 41+ days overdue, but today is ev
 - 2026-09-20 Sunday review (headless): NAS SSH still down (R&R posting and Stock Agent unverified, 2nd week). IG token live. bgfix queue 19 (up from 16), tasked and not attempted. Welra health 200, repo clean at e63fe18. Dropship runs OK 09-14 to 09-20, with a `claude: command not found` stderr line on 09-19. No code fixes were made and nothing was deployed.
 
 - 2026-09-21 Prospect Radar: 0 leads delivered (Reddit blocked in Chrome, WebSearch fallback empty); 0 rejected
+
+## 2026-12-07 — Hubitat: 3 automation failures diagnosed & fixed
+- Alcove lights re-lit after 11pm Good Night by running Christmas Color Animation → new rule 959 stops animation 10:58pm; "turn off when stopped" enabled; tested live.
+- Garage Kasa Christmas plug: Kasa Integration on old 192.168.50 subnet → set 192.168.1, reconnected (192.168.1.139), added to Outdoor Christmas Lights group; tested on/off via group with relay read-back.
+- Grants Heater: Z-Wave node 0x0C stuck in ZWave-JS interview, unresponsive since 11-25 → re-interview started; needs physical power-cycle (Ryan TODO).
+- Runbook addendum: [[Knowledge_Base/Hubitat_Zigbee_Runbook]].
+- (later, 2026-12-07) Grants Heater re-paired: placeholder swap → factory reset → Remove failed node 12 → paired near hub (now node 0x4E, still device 72) → tested on/off and the thermostat drove it. Pending: move back to Grant's room + rebuild route.
+- (2026-12-07 evening) Grants Heater moved back to Grant's room: off/on confirmed there (via Zooz DD extender); LED → Momentary; command retry re-enabled. Heater issue CLOSED.

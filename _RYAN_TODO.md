@@ -203,6 +203,11 @@ Growth pipeline added Vercel Web Analytics — closes a real blind spot (up to n
 
 ## 🏠 HUBITAT — home automation, no deadline, whenever you have a Hubitat-app evening
 
+### 🏠 Hubitat follow-ups (added 2026-12-07)
+1. ✅ Grants Heater: fixed 2026-12-07. Re-paired, back in Grant's room, thermostat on/off confirmed from there (routes via the Zooz DD extender). LED set to Momentary (no more always-on colors). Nothing to do unless it goes quiet again; if it does, the fix is a ~$30 Z-Wave repeater halfway between the hub and Grant's room.
+2. **Orbi DHCP reservation for the garage Kasa plug** (~3 min): in the Orbi app → Settings → Connected devices → find "Outdoor christmas lights- garag" / IP **192.168.1.139** → Reserve IP. Its old address changing is why it stopped working on Nov 24.
+3. FYI, no action yet: the hub's Z-Wave stack (ZWave-JS) still shows **24 of 44 devices "interview pending"**, including the kitchen-sink water sensor. Power-cycling mains-powered ones one by one helps; ask Claude for the list when you have 15 minutes.
+
 Do these roughly in this order — several are gated on a quick fix first:
 1. Pause or change the fireplace watchdog (5min → 10min, or pause it) — it's spamming command-off right now.
 2. Toggle presence detection off/on in the Hubitat mobile app for your phone (device 1) and Grace's phone WiFi (515) — broken, blocks the Away-mode rule.

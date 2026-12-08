@@ -2,7 +2,7 @@
 title: Hubitat Zigbee Device Dropout Runbook
 project: ops
 type: runbook
-updated: 2026-07-27
+updated: 2026-12-07
 tags: [hubitat, zigbee, home-automation, mesh, rule-machine, runbook]
 ---
 
@@ -127,3 +127,61 @@ state, not to edit an app/rule.
   proactively; Hubitat won't notify you that a device silently died.
 
 Related: [[Knowledge_Base/Learnings_and_Conventions]]
+
+---
+
+# Addendum 2026-12-07 — "automation didn't fire" triage (heater / Christmas outlet / alcove)
+
+## ⚡ Fastest diagnostic for "X didn't turn on/off at the scheduled time"
+
+`list_device_events` on the device (Maker API MCP). Read it in this order:
+
+1. **`command-on/off` present, no matching `switch` event** → the rule fired; the
+   *device* didn't answer. Go to the device's radio (Z-Wave Details /
+   Zigbee Details / LAN) — not the rule.
+2. **`switch off` followed seconds later by `setColor`/`switch on`** → something
+   else re-lit it. Look for a running Color Animation (Hubitat hue is in
+   **percent**: 26.7% = green, not orange).
+3. **No command at all** → the device isn't in any rule. Check its "In Use By"
+   on the device page.
+
+Then check `list_location_events` — the 11pm offs on this hub come from the
+**Good Night** Simple Automation (app 64, time-based 11pm), *not* the
+"Goodnight" RM 4.0 rule (172, triggered by the ShutDown switch, idle since Nov).
+
+## Cases found 2026-12-07
+
+| Device | Symptom | Root cause | Fix |
+|---|---|---|---|
+| Grants Heater (Z-Wave node 0x0C, dev 72) | vThermostat sends `on()` every minute, nothing happens; INACTIVE since 11-25 | Hub migrated to **ZWave-JS**; 24/44 nodes stuck "Interview in progress". Node 0x0C never answers | Power-cycle + re-interviews failed (zero node-12 traffic in Z-Wave log). Exclusion also failed (radio can't reach hub). **Worked:** (1) Add device → Virtual Dimmer → *Replace existing device* = Grants Heater (placeholder inherits device ID 72 + all 8 apps; dead one becomes "(old)"); (2) factory-reset plug (hold button 20 s); (3) Z-Wave Details → **Remove** on the failed node; (4) pair **next to the hub**, where the 1st press failed and a double-press worked; (5) on the new device's name page choose *Replace existing device* → the placeholder → new plug becomes device 72 again (node 0x4E). Verified thermostat on() → switch on in 1 s |
+| Garage Kasa plug EP10 (dev 541, 192.168.1.139) | Stayed on all night; `commsError: true` since 11-24 | Kasa Integration's **LAN segment was 192.168.50** (old router); network is 192.168.1. Also plug wasn't in ANY schedule | Kasa Integration → Setup → LanSegments `192.168.1` → Scan (updates baseUrl even if "0 devices to add"). Added plug to **Outdoor Christmas Lights** group (449). Verified relay via local XOR protocol on port 9999 |
+| Alcove bulbs (508/509, group 510) | Off at 11pm, back on 1s later | **Christmas Color Animation (838)** started at 6:30am by Good Morning Weekend, never stopped; its next `setColor` re-lights bulbs. Race persists even when stop + off happen together | New Simple Automation **959: Christmas connector off at 10:58 PM** (2 min before Good Night); enabled "Turn lights off when stopped" on 838; added Christmas connector to Good Night (64) as backup |
+
+## Verify a Kasa plug independently of Hubitat
+
+```python
+# XOR "autokey" protocol, port 9999 — returns relay_state 0/1
+import socket,struct,json
+def enc(s):
+    k=171;o=bytearray()
+    for c in s.encode(): k^=c;o.append(k)
+    return struct.pack('>I',len(o))+o
+def dec(b):
+    k=171;o=bytearray()
+    for c in b: o.append(k^c);k=c
+    return o.decode()
+s=socket.create_connection(('192.168.1.139',9999),3); s.send(enc('{"system":{"get_sysinfo":{}}}'))
+print(json.loads(dec(s.recv(4096)[4:]))['system']['get_sysinfo']['relay_state'])
+```
+
+Find a Kasa plug's IP from its Hubitat DNI (= MAC): ping-sweep the /24, then `arp -an | grep -i <mac>`.
+
+## Browser note
+Hub UI requires login → `curl` gets a 302. Use claude-in-chrome (already signed in).
+RM 5.1 pages render via JS — wait ~4s before reading. App settings: `/installedapp/configure/<id>`;
+"In use by" list: device page links matching `installedapp/configure`.
+
+## Re-pairing a dead Z-Wave device WITHOUT breaking its rules (proven 2026-12-07)
+Hubitat 2.5's Add device flow has **"Replacing a device? → Replace existing device"**. The replacement inherits the old device's **ID, name, room and every app reference**; the old one is renamed "(old)". Use a Virtual Dimmer/Switch as a placeholder to hold the ID while the real device is removed and re-paired, then replace the placeholder with the newly paired device. No rule edits needed. If a device can't be excluded (its radio can't reach the hub), factory-reset it locally and use **Remove** on the failed node in Z-Wave Details instead.
+
+**Outcome (2026-12-07 evening):** moved back to Grant's room → off/on confirmed from there via route 01→4C (Zooz DD extender)→4E, RTT ~2 s (borderline; repeater is the fix if it drops again). Set **LED Mode = Momentary** (param 81=1) to stop the always-on energy colors, and re-enabled per-device **command retry** (it resets to off on a newly paired device, so check after every re-pair).
