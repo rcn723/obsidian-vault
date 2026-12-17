@@ -185,3 +185,9 @@ RM 5.1 pages render via JS — wait ~4s before reading. App settings: `/installe
 Hubitat 2.5's Add device flow has **"Replacing a device? → Replace existing device"**. The replacement inherits the old device's **ID, name, room and every app reference**; the old one is renamed "(old)". Use a Virtual Dimmer/Switch as a placeholder to hold the ID while the real device is removed and re-paired, then replace the placeholder with the newly paired device. No rule edits needed. If a device can't be excluded (its radio can't reach the hub), factory-reset it locally and use **Remove** on the failed node in Z-Wave Details instead.
 
 **Outcome (2026-12-07 evening):** moved back to Grant's room → off/on confirmed from there via route 01→4C (Zooz DD extender)→4E, RTT ~2 s (borderline; repeater is the fix if it drops again). Set **LED Mode = Momentary** (param 81=1) to stop the always-on energy colors, and re-enabled per-device **command retry** (it resets to off on a newly paired device, so check after every re-pair).
+
+### Addendum 2026-12-12 — second re-pair (Liquor Cabinet lights)
+- If every Z-Wave Details button (Remove/Refresh/Re-interview) is greyed out, a **network rebuild is running** → click "Cancel rebuild" at the top first.
+- If inclusion times out with "Device not found" after "Found a Z-Wave device, initializing…", check Z-Wave Details for a new node with "Interview in progress" — click **Re-interview**; the device gets created afterward.
+- Replace step without the Add Device wizard: `GET /device/replace?oldId=<placeholder id>&newId=<new device id>` (same call the UI makes).
+- Bulk ghost-node removal: `POST /hub/zwave/nodeRemove` body `zwaveNodeId=<decimal>`, ~8–15 s apart; some nodes refuse on the first pass and succeed on a retry. Don't reload the Z-Wave page mid-loop (kills it). Check `/device/fullJson/<id>` → `appsUsingForDialog` before removing a node that has a device.

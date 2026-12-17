@@ -1761,3 +1761,17 @@ Standing 2026-07-31 cadence/scope decision now 41+ days overdue, but today is ev
 - Runbook addendum: [[Knowledge_Base/Hubitat_Zigbee_Runbook]].
 - (later, 2026-12-07) Grants Heater re-paired: placeholder swap → factory reset → Remove failed node 12 → paired near hub (now node 0x4E, still device 72) → tested on/off and the thermostat drove it. Pending: move back to Grant's room + rebuild route.
 - (2026-12-07 evening) Grants Heater moved back to Grant's room: off/on confirmed there (via Zooz DD extender); LED → Momentary; command retry re-enabled. Heater issue CLOSED.
+
+## 2026-12-12 — Hubitat: Liquor Cabinet lights re-paired
+- Under-cabinet Aeotec Smart Switch 6 (device 71) dead to hub since 12-04 (stuck ZWave-JS node 0x0B). Same fix as Grants Heater: virtual placeholder Replace → factory reset → removed node 0x0B → paired near hub (new node 0x4F, device 640) → `/device/replace?oldId=71&newId=640` → device 71 is the real plug again, all apps intact.
+- LED Mode = Momentary (configParam81=1), command retry on. Tested in place under cabinet: off/on confirmed, route 01→24→4F, RTT ~76ms.
+- Gotcha: Z-Wave Remove/Re-interview buttons are ALL disabled while a network rebuild is running — had to Cancel rebuild (left over from 12-07) first.
+- Leftover: "Liquor Cabinet lights (old)" device 640 is the unused virtual placeholder — safe to delete. Also top lights (323) on.
+- Z-Wave cleanup (same day): deleted placeholder 640; removed 18 dead nodes (16 ghost nodes w/ no device + Power cord 166 + orphan Aeotec 616) via `POST /hub/zwave/nodeRemove zwaveNodeId=<decimal>`. Z-Wave nodes 44→26, pending interviews 23→4. Kept water sensor 164 (used by app 167 "Water Under Sink"). Garage extender (0x41) back after Ryan power-cycled it; entrance extender (0x29) still not responding after power-cycle + re-interview.
+- Entrance extender (Aeotec Range Extender 6, ZW117) re-paired: old node 0x29/device 503 removed, factory reset + paired near hub → node 0x50 "entrance zwave extender" (Entrance room); back in place, direct 01→50 at 100kbps. Grants Heater now routes 01→50→4C→4E at 100kbps (was 40kbps via 27); route rebuilt. Final Z-Wave limbo: Kids Bedroom Light (0x0D), Kitchenette lights 2 (0x30), water sensor 164 (disabled, kept for app 167).
+
+### 2026-12-12 — Hubitat: kitchenette dead-outlet cleanup
+- Ryan confirmed the Leviton Z-Wave outlets never worked; a Zigbee plug ("Small Kitchenette Lights", dev 533) does the real switching.
+- Removed dev 505/506 (Leviton, nodes 0x2F/0x30) from group app 822 + Simple Automation 823, then Z-Wave nodeRemove'd both (both 404 now).
+- Removed IKEA TRADFRI outlet dev 526 (dead since 2026-07-24) from rule 823 and Zigbee-excluded/removed it.
+- Group 822 now = [533]; rule 823 now turns on group 521 + 533 when cabinet lightswitch (524) turns on, off when off. Tested on/off end-to-end: plug follows switch in ~2s.

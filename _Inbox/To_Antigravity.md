@@ -679,3 +679,9 @@ Same-day re-check after this morning's run. Maintenance mode, queue at 5 (unchan
 
 ## 2026-12-07 (Claude) — Hubitat fixes
 Updated [[Knowledge_Base/Hubitat_Zigbee_Runbook]] (new "automation didn't fire" addendum) and _RYAN_TODO.md Hubitat section (heater power-cycle, Orbi DHCP reservation for 192.168.1.139). New hub app 959 "Turn Off Christmas connector at 10:58 PM"; garage Kasa plug added to Outdoor Christmas Lights group.
+
+- 2026-12-12 (Claude): Hubitat Liquor Cabinet lights (device 71) re-paired as node 0x4F; worklog + Hubitat runbook addendum updated.
+- 2026-12-12 (Claude): Hubitat Z-Wave cleanup — 18 dead nodes removed (44→26); remaining limbo: Kids Bedroom Light, water sensor (disabled), entrance extender, Kitchenette lights 2.
+- 2026-12-12 (Claude): Hubitat entrance Z-Wave extender re-paired (node 0x50); remaining limbo = Kids Bedroom Light, Kitchenette lights 2, disabled water sensor.
+
+- 2026-12-12 (Claude): Hubitat kitchenette cleanup — deleted dead Leviton Z-Wave outlets (dev 505/506) and IKEA outlet (dev 526); kitchenette cabinet automation now = switch 524 → Zigbee plug 533 only, tested OK. See Worklogs/Claude_Log.md.
